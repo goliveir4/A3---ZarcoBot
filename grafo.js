@@ -109,7 +109,7 @@ class GrafoOnibus {
         const custos = new Map();
 
 
-        // 🚀 MELHORIA: Inicia a busca em todos os nós que CONTÊM a origem digitada
+        // Inicia a busca em todos os nós que CONTÊM a origem digitada
         for (const no of this.adjacencia.keys()) {
             const [nomeNo] = no.split('|');
             if (nomeNo.includes(origem)) {
@@ -131,7 +131,7 @@ class GrafoOnibus {
             const [nomeNo] = no.split('|');
 
 
-            // 🚀 MELHORIA: Checa se o destino digitado está contido no nome do nó atual
+            //Checa se o destino digitado está contido no nome do nó atual
             if (nomeNo.includes(destino)) {
                 return this.formatarInstrucoes([...caminho, nomeNo], linhas);
             }

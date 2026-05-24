@@ -4,12 +4,12 @@ const qrcode = require('qrcode-terminal');
 const pool = require('./database');
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-// ─── IMPORTA O GRAFO ────────────────────────────────────────────────────────
+// IMPORTA O GRAFO 
 const grafo = require('./grafo');
 
 const HORA_INICIO_BOT = Math.floor(Date.now() / 1000) - 120;
 
-// ─── CÉREBRO DA IA ──────────────────────────────────────────────────────────
+// CÉREBRO DA IA 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const model = genAI.getGenerativeModel({
@@ -101,7 +101,7 @@ function calcularMinutosRestantes(horaSaida) {
     return Math.round(diff);
 }
 
-// ─── LÓGICA DE ROTAS COM FILTRO DE BAIRRO RIGOROSO ──────────────────────────
+// LÓGICA DE ROTAS COM FILTRO DE BAIRRO
 async function calcularRotaEHorarios(origemStr, destinoStr) {
     try {
         const limparNome = (nome) => nome.replace(/(terminal|estação|estacao|bairro|rua)\s*/gi, '').trim();
@@ -109,7 +109,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
         const buscaDestino = limparNome(destinoStr);
         const diaAtual = tipoDiaAtual(); 
 
-        // O SQL agora retorna a coluna 'bairro' para fazermos o filtro rigoroso
+        // O SQL agora retorna a coluna 'bairro' para o filtro
         const queryLocal = `
             SELECT id, nome, bairro,
                    CASE 
@@ -131,7 +131,6 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
             return { principal: `🤔 Poxa, não consegui identificar "${faltante}" no meu mapa de pontos. Tente usar o nome de um bairro mais central ou terminal!`, alternativa: null };
         }
 
-        // Função interna para separar o joio do trigo (Rigoroso!)
         const processarPontos = (linhas, busca) => {
             const melhor = linhas[0];
             const p = parseInt(melhor.prioridade, 10);
@@ -144,8 +143,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
                 ids = linhas.filter(r => r.nome.startsWith(nomeBase)).map(r => r.id);
                 nomeExibicao = nomeBase;
             } else if (p === 2) { 
-                // Bairro: FILTRA APENAS PONTOS QUE TÊM O BAIRRO CORRETO! 
-                // Adeus, Rua Paranaguamirim perdida no Centro!
+                // FILTRA APENAS PONTOS QUE TÊM O BAIRRO CORRETO! 
                 ids = linhas.filter(r => r.bairro && r.bairro.toLowerCase().includes(busca.toLowerCase())).map(r => r.id);
                 nomeExibicao = busca.trim().replace(/(^\w|\s\w)/g, m => m.toUpperCase());
             } else { 
@@ -155,7 +153,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
                 nomeExibicao = nomeBase;
             }
             
-            // Segurança: Se o filtro for duro demais, volta a mapear tudo
+            // Se o filtro for duro demais, volta a mapear tudo
             if (ids.length === 0) ids = linhas.map(r => r.id);
 
             return { ids, nomeExibicao, p };
@@ -193,7 +191,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
         let rotasAtivas = [];
         let rotasMortas = [];
 
-        // 1. BUSCA ROTAS DIRETAS
+        // BUSCA ROTAS DIRETAS
         const queryDireta = `
             SELECT l.id, l.numero, l.nome 
             FROM itinerarios i1
@@ -230,7 +228,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
             if (rotasAtivas.length >= 2) break; 
         }
 
-        // 2. BUSCA BALDEAÇÃO (se precisar preencher as 2 opções)
+        // BUSCA BALDEAÇÃO
         if (rotasAtivas.length < 2) {
             const queryBaldeacao = `
                 SELECT 
@@ -305,7 +303,7 @@ async function calcularRotaEHorarios(origemStr, destinoStr) {
     }
 }
 
-// ─── LÓGICA DO GPS E ETA ────────────────────────────────────────────────────
+// LÓGICA DO GPS E ETA 
 async function processarLocalizacao(message, numero, loc, estado) {
     console.log(`📍 Calculando trânsito real para ${numero}...`);
     const { latitude: lat, longitude: lon } = loc;
